@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MathFort 9 – Алгебра</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root {
+  --or:#c2690a; --or2:#8f4700; --orl:#fde8cc; --orp:#fff7ed;
+  --gr:#16a34a; --rd:#dc2626; --am:#d97706;
+  --bg:#fdf3e7; --wh:#fffcf7; --bd:#f0d9b5; --tx:#2c1a06; --mu:#8a6a42;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column;}
+.screen{display:none;height:100%;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* HOME */
+#home{background:linear-gradient(160deg,#2c1a06,#7a3d00,#c2690a);overflow-y:auto;}
+.h-wrap{padding:40px 20px 36px;text-align:center;}
+.h-cat{font-size:60px;margin-bottom:8px;}
+.h-school{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:5px;}
+.h-title{font-size:2.3rem;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1;}
+.h-title b{color:#fbbf24;}
+.h-sub{color:rgba(255,255,255,.6);font-size:.85rem;margin:8px 0 24px;line-height:1.5;}
+.h-bgs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:28px;}
+.hbg{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);border-radius:20px;padding:4px 11px;font-size:.7rem;font-weight:700;}
+.h-cards{padding:0 16px 36px;display:flex;flex-direction:column;gap:10px;}
+.hcard{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:13px;cursor:pointer;color:#fff;transition:all .2s;}
+.hcard:active{background:rgba(255,255,255,.18);}
+.hcard.pr{background:rgba(194,105,10,.5);border-color:rgba(251,191,36,.4);}
+.hcard .ic{font-size:2rem;flex-shrink:0;}
+.hcard .tt{font-size:.92rem;font-weight:800;}
+.hcard .sd{font-size:.75rem;color:rgba(255,255,255,.55);margin-top:2px;}
+
+/* TOPBAR */
+.topbar{background:var(--wh);padding:10px 13px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--bd);flex-shrink:0;}
+.back{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;flex-shrink:0;}
+.tit{font-size:.98rem;font-weight:800;}
+.tsub{font-size:.7rem;color:var(--mu);}
+.bigbtn{width:100%;background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;border:none;border-radius:var(--r);padding:15px;font-size:.93rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 16px rgba(194,105,10,.3);transition:.2s;}
+.bigbtn:disabled{opacity:.4;cursor:not-allowed;}
+.bact{padding:10px 14px 18px;flex-shrink:0;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
+/* VARIANT GRID */
+.vgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:13px;}
+.vtile{background:var(--wh);border:2px solid var(--bd);border-radius:11px;padding:11px 3px;text-align:center;cursor:pointer;transition:.15s;}
+.vtile:active,.vtile.sel{border-color:var(--or);background:var(--or);color:#fff;}
+.vn{font-size:.93rem;font-weight:800;}
+.vc{font-size:.6rem;color:var(--mu);margin-top:1px;}
+.vtile.sel .vc{color:rgba(255,255,255,.65);}
+
+/* TOPIC GRID */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px;}
+.ttile{background:var(--wh);border:2px solid var(--bd);border-radius:var(--r);padding:13px 10px;text-align:center;cursor:pointer;transition:.15s;}
+.ttile:active,.ttile.sel{border-color:var(--or);background:var(--orl);}
+.ti{font-size:1.6rem;margin-bottom:5px;}
+.tn{font-size:.77rem;font-weight:800;}
+.tc{font-size:.65rem;color:var(--mu);margin-top:2px;}
+
+/* QUIZ */
+#quiz{background:var(--bg);position:relative;}
+.qhdr{background:var(--wh);border-bottom:1.5px solid var(--bd);flex-shrink:0;position:relative;z-index:10;}
+.qh1{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 5px;gap:6px;}
+.ql{display:flex;align-items:center;gap:6px;}
+.qbk{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--bd);background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.88rem;}
+.qbadge{background:var(--orl);color:var(--or2);border-radius:7px;padding:3px 8px;font-size:.7rem;font-weight:800;}
+.qlbl{font-size:.75rem;color:var(--mu);font-weight:700;}
+.twrap{display:flex;align-items:center;gap:4px;}
+.tnum{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--tx);min-width:46px;text-align:right;}
+.tnum.urg{color:var(--rd);animation:blink .6s ease infinite alternate;}
+@keyframes blink{from{opacity:1}to{opacity:.4}}
+.tcb{width:30px;height:30px;border-radius:8px;border:none;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;}
+.tcb.pp{background:var(--am);color:#fff;}
+.tcb.dr{background:var(--orl);color:var(--or2);}
+.tcb.dr.on{background:var(--or);color:#fff;}
+.tcb.ex{background:#f1f5f9;color:var(--mu);}
+.qh2{display:flex;align-items:center;gap:6px;padding:3px 12px 6px;}
+.sp{padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:800;}
+.sp.ok{background:#dcfce7;color:var(--gr);}
+.sp.no{background:#fee2e2;color:var(--rd);}
+.sp.pg{background:var(--orp);color:var(--or);flex:1;text-align:center;}
+.pdots{display:flex;gap:3px;padding:0 12px 6px;}
+.pdot{height:5px;flex:1;min-width:12px;border-radius:3px;background:var(--bd);transition:all .3s;}
+.pdot.cur{background:var(--or);}
+.pdot.ok{background:var(--gr);}
+.pdot.no{background:var(--rd);}
+
+/* DRAW TOOLBAR — inside header, hidden by default */
+#drawTb{display:none;align-items:center;gap:6px;padding:5px 10px 6px;background:var(--orp);border-top:1px solid var(--bd);overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+#drawTb::-webkit-scrollbar{display:none;}
+.dsep{width:1px;height:20px;background:var(--bd);flex-shrink:0;}
+.dcol{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:.15s;}
+.dcol.act{border-color:#333;transform:scale(1.2);}
+.dsz{padding:3px 8px;border-radius:7px;border:1.5px solid var(--bd);background:transparent;color:var(--mu);font-size:.68rem;font-weight:800;cursor:pointer;flex-shrink:0;font-family:'Nunito',sans-serif;}
+.dsz.act{background:var(--or);border-color:var(--or);color:#fff;}
+.dtool{padding:4px 9px;border-radius:7px;border:1.5px solid var(--bd);background:transparent;color:var(--mu);font-size:.75rem;font-weight:700;cursor:pointer;flex-shrink:0;font-family:'Nunito',sans-serif;}
+.dtool.act{background:var(--or);border-color:var(--or);color:#fff;}
+.dctrl{padding:4px 8px;border-radius:7px;border:none;font-size:.72rem;font-weight:700;cursor:pointer;flex-shrink:0;font-family:'Nunito',sans-serif;}
+.dctrl.undo{background:rgba(0,0,0,.07);color:var(--tx);}
+.dctrl.clr{background:#fee2e2;color:var(--rd);}
+
+/* QUESTION SCROLL */
+.qscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 100px;position:relative;}
+
+/* DRAW CANVAS — absolute over qscroll, pointer-events none by default */
+#drawCanvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;touch-action:none;z-index:5;}
+
+.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--orl);color:var(--or2);border-radius:7px;padding:3px 9px;font-size:.7rem;font-weight:800;margin-bottom:10px;position:relative;z-index:20;}
+.qcard{background:var(--wh);border:1.5px solid var(--bd);border-radius:var(--r);padding:16px 14px;margin-bottom:11px;box-shadow:0 2px 10px rgba(0,0,0,.05);position:relative;z-index:20;}
+.qtext{font-size:1.05rem;line-height:1.75;font-weight:600;}
+.alist{display:flex;flex-direction:column;gap:7px;margin-bottom:8px;position:relative;z-index:20;}
+.abtn{background:var(--wh);border:2px solid var(--bd);border-radius:var(--r);padding:12px 13px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;color:var(--tx);font-size:.93rem;position:relative;z-index:20;}
+.abtn:active:not(:disabled){border-color:var(--or);background:var(--orp);}
+.altr{width:26px;height:26px;border-radius:7px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;flex-shrink:0;border:1.5px solid var(--bd);transition:.15s;}
+.atxt{flex:1;line-height:1.35;font-weight:600;}
+.abtn.correct{border-color:var(--gr);background:#f0fdf4;}
+.abtn.correct .altr{background:var(--gr);color:#fff;border-color:var(--gr);}
+.abtn.wrong{border-color:var(--rd);background:#fef2f2;}
+.abtn.wrong .altr{background:var(--rd);color:#fff;border-color:var(--rd);}
+.fbpill{border-radius:9px;padding:9px 13px;font-weight:800;font-size:.83rem;display:flex;align-items:center;gap:7px;margin-bottom:8px;position:relative;z-index:20;}
+.fbpill.ok{background:#dcfce7;color:#166534;border:1.5px solid #86efac;}
+.fbpill.no{background:#fee2e2;color:#991b1b;border:1.5px solid #fca5a5;}
+
+/* NEXT BUTTON — fixed bottom */
+#nxtWrap{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;padding:10px 14px 20px;background:linear-gradient(transparent,var(--bg) 40%);}
+#nxtBtn{width:100%;background:linear-gradient(135deg,var(--or),var(--or2));color:#fff;border:none;border-radius:14px;padding:15px;font-size:.97rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 18px rgba(194,105,10,.35);}
+
+/* CAT COLLECTION */
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px;}
+.catcard{background:var(--wh);border:2px solid var(--bd);border-radius:14px;padding:15px 11px;text-align:center;}
+.catcard.got{border-color:var(--or);background:linear-gradient(135deg,var(--orp),var(--orl));}
+.ce{font-size:2.5rem;margin-bottom:7px;}
+.catcard.locked .ce{filter:grayscale(1);opacity:.3;}
+.cn{font-size:.8rem;font-weight:800;color:var(--tx);}
+.catcard.locked .cn{color:var(--mu);}
+.cb{font-size:.7rem;font-weight:700;color:var(--or);margin-top:3px;}
+.catcard.locked .cb{color:var(--mu);}
+.cu{font-size:.65rem;color:var(--mu);margin-top:4px;}
+
+/* ADMIN */
+.adm-item{background:var(--wh);border:1.5px solid var(--bd);border-radius:11px;padding:12px 13px;margin-bottom:8px;}
+.adm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;}
+.adm-badge{background:var(--orl);color:var(--or2);border-radius:6px;padding:2px 7px;font-size:.65rem;font-weight:800;}
+.adm-edit{background:var(--or);color:#fff;border:none;border-radius:7px;padding:5px 11px;font-size:.72rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;flex-shrink:0;}
+.adm-q{font-size:.82rem;color:var(--tx);font-weight:600;line-height:1.4;margin-bottom:5px;}
+.adm-ans{display:flex;gap:4px;flex-wrap:wrap;}
+.adm-a{padding:2px 7px;border-radius:5px;font-size:.68rem;font-weight:700;background:var(--bg);color:var(--mu);}
+.adm-a.right{background:var(--or);color:#fff;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--wh);border-radius:18px;padding:20px 16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:.97rem;font-weight:800;margin-bottom:14px;color:var(--tx);}
+.flbl{font-size:.68rem;font-weight:800;color:var(--mu);margin-bottom:3px;text-transform:uppercase;}
+.finp{width:100%;padding:9px 11px;border:1.5px solid var(--bd);border-radius:9px;font-family:'Nunito',sans-serif;font-size:.85rem;margin-bottom:10px;background:var(--bg);color:var(--tx);}
+.finp:focus{outline:none;border-color:var(--or);}
+textarea.finp{resize:vertical;min-height:70px;}
+.ans-pick{display:flex;gap:7px;margin-bottom:14px;}
+.apbtn{flex:1;padding:10px;border-radius:9px;border:2px solid var(--bd);font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.9rem;background:var(--wh);color:var(--tx);}
+.apbtn.sel{background:var(--or);border-color:var(--or);color:#fff;}
+.modal-btns{display:flex;gap:8px;}
+.mbtn{flex:1;padding:12px;border-radius:var(--r);border:none;font-size:.87rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.mbtn.pri{background:var(--or);color:#fff;}
+.mbtn.sec{background:var(--bg);color:var(--tx);border:1.5px solid var(--bd);}
+
+/* RESULTS */
+#results{background:linear-gradient(160deg,#2c1a06,#7a3d00,#c2690a);overflow-y:auto;align-items:center;padding:20px 16px 36px;}
+.rcard{background:var(--wh);border-radius:20px;padding:28px 20px 24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.22);}
+.rico{font-size:4rem;text-align:center;margin-bottom:8px;}
+.rtit{font-size:1.5rem;font-weight:900;color:var(--tx);text-align:center;margin-bottom:3px;}
+.rsub{color:var(--mu);font-size:.8rem;text-align:center;margin-bottom:18px;}
+.rscore{font-family:'JetBrains Mono',monospace;font-size:3rem;font-weight:700;color:var(--or);text-align:center;}
+.rpct{text-align:center;color:var(--mu);font-size:.8rem;margin-bottom:18px;}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.ribox{background:var(--bg);border-radius:10px;padding:11px;text-align:center;}
+.rval{font-size:1.35rem;font-weight:900;}
+.rlbl{font-size:.65rem;color:var(--mu);margin-top:2px;font-weight:700;}
+.gr .rval{color:var(--gr)} .rd .rval{color:var(--rd)} .or .rval{color:var(--or)} .am .rval{color:var(--am)}
+.revscroll{max-height:180px;overflow-y:auto;margin-bottom:14px;}
+.revi{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:8px;margin-bottom:4px;font-size:.77rem;font-weight:700;}
+.revi.ok{background:#f0fdf4;color:#166534} .revi.no{background:#fef2f2;color:#991b1b}
+.rbtns{display:flex;gap:8px;}
+.rbtn{flex:1;padding:12px;border-radius:var(--r);border:none;font-size:.87rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;}
+.rbtn.pri{background:var(--or);color:#fff;} .rbtn.sec{background:var(--bg);color:var(--tx);border:1.5px solid var(--bd);}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="h-wrap">
+    <div class="h-cat">🐱</div>
+    <div class="h-school">Бакырчикская средняя школа</div>
+    <div class="h-title">Math<b>Fort</b> 9</div>
+    <div class="h-sub">Подготовка к итоговой аттестации<br>по предмету «Алгебра», 9 класс</div>
+    <div class="h-bgs">
+      <span class="hbg">📚 30 вариантов</span>
+      <span class="hbg">✏️ 300 заданий</span>
+      <span class="hbg">⏱️ Таймер</span>
+      <span class="hbg">🖊️ Доска</span>
+    </div>
+  </div>
+  <div class="h-cards">
+    <div class="hcard pr" onclick="showVS()"><div class="ic">📝</div><div><div class="tt">Выбрать вариант (1–30)</div><div class="sd">Конкретный вариант из сборника с таймером</div></div></div>
+    <div class="hcard" onclick="showTS()"><div class="ic">🎯</div><div><div class="tt">Тренажёр по номерам</div><div class="sd">Задания по типам из всех вариантов</div></div></div>
+    <div class="hcard" onclick="startRnd()"><div class="ic">🎲</div><div><div class="tt">Случайный вариант</div><div class="sd">10 случайных вопросов</div></div></div>
+    <div class="hcard" onclick="showCats()"><div class="ic">🐱</div><div><div class="tt">Коллекция котов</div><div class="sd">Разблокируй всех 13 котов!</div></div></div>
+    <div class="hcard" onclick="showAdm()"><div class="ic">⚙️</div><div><div class="tt">Панель администратора</div><div class="sd">Редактировать задания</div></div></div>
+  </div>
+</div>
+
+<!-- VARIANT SELECT -->
+<div id="varSel" class="screen">
+  <div class="topbar"><div class="back" onclick="showHome()">←</div><div><div class="tit">Выбор варианта</div><div class="tsub">Бакырчикская средняя школа</div></div></div>
+  <div class="scroll"><div class="vgrid" id="vgrid"></div></div>
+  <div class="bact"><button class="bigbtn" id="stVBtn" onclick="startVar()" disabled>🚀 Начать вариант</button></div>
+</div>
+
+<!-- TOPIC SELECT -->
+<div id="topSel" class="screen">
+  <div class="topbar"><div class="back" onclick="showHome()">←</div><div><div class="tit">Тренажёр по номерам</div><div class="tsub">Выбрано: <span id="selCnt">0</span> типов</div></div></div>
+  <div class="scroll"><div class="tgrid" id="tgrid"></div></div>
+  <div class="bact"><button class="bigbtn" onclick="startTopic()">🚀 Начать тренировку</button></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="qhdr">
+    <div class="qh1">
+      <div class="ql">
+        <div class="qbk" onclick="exitQ()">←</div>
+        <span class="qbadge" id="qbadge">Вариант 1</span>
+        <span class="qlbl" id="qlbl">Задание 1</span>
+      </div>
+      <div class="twrap">
+        <div class="tnum" id="tnum">0:00</div>
+        <button class="tcb pp" id="ppbtn" onclick="tglPause()">⏸</button>
+        <button class="tcb dr" id="drBtn" onclick="tglDraw()">✏️</button>
+        <button class="tcb ex" onclick="exitQ()">■</button>
+      </div>
+    </div>
+    <div class="qh2">
+      <div class="sp ok" id="spok">✓ 0</div>
+      <div class="sp pg" id="sppg">Вопрос 1/10</div>
+      <div class="sp no" id="spno">✗ 0</div>
+    </div>
+    <div class="pdots" id="pdots"></div>
+    <!-- Draw toolbar inside header -->
+    <div id="drawTb"></div>
+  </div>
+
+  <!-- Question area with canvas overlay -->
+  <div style="position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;">
+    <canvas id="drawCanvas"></canvas>
+    <div class="qscroll" id="qscroll"></div>
+  </div>
+</div>
+
+<!-- NEXT BUTTON fixed -->
+<div id="nxtWrap"><button id="nxtBtn" onclick="nextQ()">Следующий →</button></div>
+
+<!-- CAT COLLECTION -->
+<div id="catCol" class="screen">
+  <div class="topbar"><div class="back" onclick="showHome()">←</div><div><div class="tit">🐱 Коллекция котов</div><div class="tsub" id="catSubTit">Собери всех 13!</div></div></div>
+  <div class="scroll"><div class="catgrid" id="catGrid"></div></div>
+</div>
+
+<!-- ADMIN -->
+<div id="admPanel" class="screen">
+  <div class="topbar"><div class="back" onclick="showHome()">←</div><div><div class="tit">⚙️ Администратор</div><div class="tsub">Редактировать задания</div></div></div>
+  <div style="padding:10px 13px;display:flex;gap:8px;flex-shrink:0;">
+    <input id="admSearch" placeholder="🔍 Поиск..." style="flex:1;padding:9px 11px;border:1.5px solid var(--bd);border-radius:9px;font-family:'Nunito',sans-serif;font-size:.85rem;background:var(--bg);" oninput="renderAdm()">
+    <select id="admV" onchange="renderAdm()" style="padding:9px;border:1.5px solid var(--bd);border-radius:9px;font-family:'Nunito',sans-serif;font-size:.82rem;background:var(--bg);">
+      <option value="">Все</option>
+    </select>
+  </div>
+  <div class="scroll" style="padding:0 13px 16px;" id="admList"></div>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editBg" class="modal-bg">
+  <div class="modal">
+    <h3>✏️ Редактировать задание</h3>
+    <div class="flbl">Вариант / №</div>
+    <input id="eVN" readonly class="finp" style="background:#f5f5f5;">
+    <div class="flbl">Текст вопроса</div>
+    <textarea id="eQ" class="finp" rows="3"></textarea>
+    <div class="flbl">Вариант A</div><input id="eA" class="finp">
+    <div class="flbl">Вариант B</div><input id="eB" class="finp">
+    <div class="flbl">Вариант C</div><input id="eC" class="finp">
+    <div class="flbl">Вариант D</div><input id="eD" class="finp">
+    <div class="flbl">Правильный ответ</div>
+    <div class="ans-pick">
+      <button class="apbtn" id="epA" onclick="setEA('A')">A</button>
+      <button class="apbtn" id="epB" onclick="setEA('B')">B</button>
+      <button class="apbtn" id="epC" onclick="setEA('C')">C</button>
+      <button class="apbtn" id="epD" onclick="setEA('D')">D</button>
+    </div>
+    <div class="modal-btns">
+      <button class="mbtn sec" onclick="closeEdit()">Отмена</button>
+      <button class="mbtn pri" onclick="saveEdit()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="rcard">
+    <div class="rico" id="rico">🏆</div>
+    <div class="rtit" id="rtit">Отлично!</div>
+    <div class="rsub" id="rsub">Вариант завершён</div>
+    <div class="rscore" id="rscr">8/10</div>
+    <div class="rpct" id="rpct">80%</div>
+    <div class="rgrid">
+      <div class="ribox gr"><div class="rval" id="rc">8</div><div class="rlbl">Правильно</div></div>
+      <div class="ribox rd"><div class="rval" id="rw">2</div><div class="rlbl">Ошибок</div></div>
+      <div class="ribox or"><div class="rval" id="rt">4:20</div><div class="rlbl">Время</div></div>
+      <div class="ribox am"><div class="rval" id="rp">+80</div><div class="rlbl">Очков</div></div>
+    </div>
+    <div class="revscroll" id="revl"></div>
+    <div class="rbtns">
+      <button class="rbtn sec" onclick="showVS()">← Ещё раз</button>
+      <button class="rbtn pri" onclick="showHome()">🏠 Домой</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA — all 30 variants from PDF
+// ═══════════════════════════════════════════
+const V = {
+1:[
+ ['Упростите: $(a^{-2}\\cdot a^6)^{-3}$',['$a^{12}$','$\\frac{1}{a^4}$','$\\frac{1}{a^{12}}$','$a^3$'],'C','Степень'],
+ ['Вычислите: $\\frac{\\sqrt{50}}{\\sqrt{2}\\cdot\\sqrt{100}}$',['$0{,}5$','$2{,}5$','$\\sqrt{5}$','$\\sqrt{2}$'],'A','Корни'],
+ ['Упростите: $(x+3)^2-2x(3-x)$',['$3x^2+9$','$3x^2-9$','$-3x^2-9$','$-3x^2+9$'],'A','ФСУ'],
+ ['Иррациональность: $\\frac{1}{\\sqrt{6}-\\sqrt{5}}-\\sqrt{6}$',['$\\sqrt{5}$','$6-\\sqrt{6}$','$1-\\sqrt{5}$','$\\sqrt{6}$'],'A','Иррациональность'],
+ ['Квад. ур-е с корнями $-7$ и $2$',['$x^2-5x+14=0$','$x^2+5x-14=0$','$x^2-5x-14=0$','$x^2+5x+14=0$'],'B','Квад. уравнения'],
+ ['Наиб. нат. число $\\leq\\sqrt{23}$',['$4$','$5$','$16$','$25$'],'A','Натур. числа'],
+ ['Обл. определения: $\\frac{1}{\\sqrt{9-x^2}}$',['$(-3;3)$','$[-3;3]$','$(-\\infty;-3)\\cup(3;+\\infty)$','$(-\\infty;-3]\\cup[3;+\\infty)$'],'A','Обл. определения'],
+ ['Вероятность простого числа на кости',['$0{,}4$','$0{,}5$','$1$','$0{,}9$'],'B','Вероятность'],
+ ['Найдите: $\\sin\\frac{2\\pi}{3}$',['$\\frac{\\sqrt{3}}{2}$','$\\frac{\\sqrt{2}}{2}$','$-\\frac{\\sqrt{3}}{2}$','$\\frac{1}{2}$'],'A','Тригонометрия'],
+ ['7-й член: $\\frac{2}{5};\\frac{3}{7};\\frac{4}{9};\\frac{5}{11}\\ldots$',['$\\frac{7}{15}$','$\\frac{6}{13}$','$\\frac{7}{13}$','$\\frac{8}{17}$'],'A','Последовательности'],
+],
+2:[
+ ['Упростите: $(\\frac{1}{a^{-3}\\cdot a^8})^{-2}$',['$a^5$','$\\frac{1}{a^2}$','$\\frac{1}{a^{10}}$','$a^{10}$'],'C','Степень'],
+ ['Вычислите: $\\frac{\\sqrt{125}}{\\sqrt{5}\\cdot\\sqrt{100}}$',['$0{,}5$','$2{,}5$','$\\sqrt{5}$','$\\sqrt{2}$'],'A','Корни'],
+ ['Упростите: $(x-3)^2+2x(3+x)$',['$3x^2+9$','$3x^2-9$','$-3x^2-9$','$-3x^2+9$'],'A','ФСУ'],
+ ['Иррациональность: $\\frac{1}{\\sqrt{7}-\\sqrt{6}}-\\sqrt{7}$',['$\\sqrt{7}$','$7-\\sqrt{7}$','$1-\\sqrt{7}$','$\\sqrt{6}$'],'D','Иррациональность'],
+ ['Квад. ур-е с корнями $-5$ и $3$',['$x^2-2x+15=0$','$x^2+2x-15=0$','$x^2-2x-15=0$','$x^2+2x+15=0$'],'B','Квад. уравнения'],
+ ['Наиб. нат. число $\\leq\\sqrt{15}$',['$4$','$3$','$9$','$16$'],'B','Натур. числа'],
+ ['Обл. определения: $\\frac{1}{\\sqrt{16-x^2}}$',['$(-4;4)$','$[-4;4]$','$(-\\infty;-4)\\cup(4;+\\infty)$','$(-\\infty;-4]\\cup[4;+\\infty)$'],'A','Обл. определения'],
+ ['Вероятность чётного числа на кости',['$0{,}4$','$0{,}5$','$1$','$0{,}9$'],'B','Вероятность'],
+ ['Найдите: $\\sin\\frac{3\\pi}{4}$',['$\\frac{\\sqrt{3}}{2}$','$\\frac{\\sqrt{2}}{2}$','$-\\frac{\\sqrt{3}}{2}$','$\\frac{1}{2}$'],'B','Тригонометрия'],
+ ['7-й член: $\\frac{1}{2};\\frac{2}{5};\\frac{3}{10};\\frac{4}{17}\\ldots$',['$\\frac{6}{37}$','$\\frac{5}{26}$','$\\frac{7}{50}$','$\\frac{7}{37}$'],'C','Последовательности'],
+],
+3:[
+ ['Упростите: $(\\frac{1}{m^9\\cdot m^{-7}})^{-3}$',['$m^6$','$\\frac{1}{m^2}$','$\\frac{1}{m^6}$','$m^3$'],'C','Степень'],
+ ['Вычислите: $\\frac{\\sqrt{200}}{\\sqrt{2}\\cdot\\sqrt{225}}$',['$\\frac{2}{3}$','$\\frac{3}{2}$','$\\sqrt{15}$','$\\sqrt{2}$'],'A','Корни'],
+ ['Упростите: $(x+5)^2-2x(5-x)$',['$3x^2+25$','$3x^2-25$','$-3x^2-25$','$-3x^2+25$'],'A','ФСУ'],
+ ['Иррациональность: $\\frac{1}{\\sqrt{7}-\\sqrt{6}}-\\sqrt{6}$',['$\\sqrt{7}$','$7-\\sqrt{6}$','$\\sqrt{7}-1$','$\\sqrt{6}$'],'A','Иррациональность'],
+ ['Квад. ур-е с корнями $-3$ и $6$',['$x^2-3x+18=0$','$x^2+3x-18=0$','$x^2-3x-18=0$','$x^2+3x+18=0$'],'B','Квад. уравнения'],
+ ['Наиб. нат. число $\\leq\\sqrt{24}$',['$4$','$5$','$16$','$25$'],'A','Натур. числа'],
+ ['Обл. определения: $\\frac{1}{\\sqrt{25-x^2}}$',['$[-5;5]$','$(-5;5)$','$(-\\infty;-5)\\cup(5;+\\infty)$','$(-\\infty;-5]\\cup[5;+\\infty)$'],'B','Обл. определения'],
+ ['В урне 9 красных, 6 жёлтых, 5 зелёных шаров. Вер-ть жёлтого?',['$0{,}3$','$0{,}4$','$0{,}6$','$0{,}5$'],'A','Вероятность'],
+ ['Найдите: $\\sin\\frac{5\\pi}{6}$',['$\\frac{\\sqrt{3}}{2}$','$\\frac{\\sqrt{2}}{2}$','$-\\frac{\\sqrt{3}}{2}$','$\\frac{1}{2}$'],'D','Тригонометрия'],
+ ['7-й член: $\\frac{1}{5};\\frac{2}{8};\\frac{3}{11};\\frac{4}{14}\\ldots$',['$\\frac{6}{17}$','$\\frac{5}{17}$','$\\frac{6}{20}$','$\\frac{7}{23}$'],'C','Последовательности'],
+],
+4:[
+ ['Упростите: $(a^{-1}\\cdot a^5)^{-3}$',['$\\frac{1}{a^{12}}$','$a^{12}$','$\\frac{1}{a^4}$','$a^4$'],'A','Степень'],
+ ['Вычислите: $\\frac{\\sqrt{98}}{\\sqrt{2}\\cdot\\sqrt{49}}$',['$1$','$\\frac{1}{7}$','$\\frac{1}{\\sqrt{7}}$','$7$'],'A','Корни'],
+ ['Упростите: $(x-2)^2+2x(2+x)$',['$3x^2+4$','$3x^2-4$','$-3x^2+4$','$x^2+4$'],'A','ФСУ'],
+ ['Иррациональность: $\\frac{1}{\\sqrt{5}-\\sqrt{4}}-\\sqrt{5}$',['$\\sqrt{5}$','$5-\\sqrt{5}$','$\\sqrt{4}$','$1-\\sqrt{5}$'],'C','Иррациональность'],
+ ['Квад. ур-е с корнями $-4$ и $5$',['$x^2+x-20=0$','$x^2-x-20=0$','$x^2-x+20=0$','$x^2+x+20=0$'],'A','Квад. уравнения'],
+ ['Наиб. нат. число $\\leq\\sqrt{50}$',['$7$','$6$','$8$','$25$'],'A','Натур. числа'],
+ ['Обл. определения: $\\frac{1}{\\sqrt{36-x^2}}$',['$(-6;6)$','$[-6;6]$','$(-\\infty;-6)\\cup(6;+\\infty)$','$(-\\infty;-6]\\cup[6;+\\infty)$'],'A','Обл. определения'],
+ ['Вероятность кратного 3 на кости',['$\\frac{1}{6}$','$\\frac{1}{3}$','$\\frac{1}{2}$','$\\frac{2}{3}$'],'B','Вероятность'],
+ ['Найдите: $\\cos\\frac{5\\pi}{6}$',['$\\frac{\\sqrt{3}}{2}$','$-\\frac{\\sqrt{3}}{2}$','$\\frac{1}{2}$','$-\\frac{1}{2}$'],'D','Тригонометрия'],
+ ['7-й член: $\\frac{1}{3};\\frac{2}{6};\\frac{3}{11};\\frac{4}{18}\\ldots$',['$\\frac{7}{50}$','$\\frac{6}{38}$','$\\frac{7}{38}$','$\\frac{8}{51}$'],'A','Последовательности'],
+],
+5:[
+ ['Упростите: $(a^{-5}\\cdot a^9)^{-2}$',['$\\frac{1}{a^8}$','$a^8$','$\\frac{1}{a^4}$','$a^4$'],'A','Степень'],
+ ['Вычислите: $\\frac{\\sqrt{200}}{\\sqrt{8}\\cdot\\sqrt{25}}$',['$1$','$\\frac{1}{5}$','$\\frac{\\sqrt{2}}{5}$','$\\sqrt{2}$'],'A','Корни'],
+ ['Упростите: $(x+4)^2-2x(4-x)$',['$3x^2+16$','$3x^2-16$','$-3x^2+16$','$x^2+16$'],'A','ФСУ'],
+ ['Иррациональность: $\\frac{1}{\\sqrt{10}-\\sqrt{9}}-\\sqrt{10}$',['$\\sqrt{10}$','$10-\\sqrt{10}$','$\\sqrt{9}$','$1-\\sqrt{10}$'],'C','Иррациональность'],
+ ['Квад. ур-е с корнями $6$ и $-3$',['$x^2+3x-18=0$','$x^2-3x-18=0$','$x^2-3x+18=0$','$x^2+3x+18=0$'],'B','Квад. уравнения'],
+ ['Наиб. нат. число $\\leq\\sqrt{42}$',['$6$','$7$','$5$','$18$'],'A','Натур. числа'],
+ ['Обл. определения: $\\frac{1}{\\sqrt{49-x^2}}$',['$(-7;7)$','$[-7;7]$','$(-\\infty;-7)\\cup(7;+\\infty)$','$(-\\infty;-7]\\cup[7;+\\infty)$'],'A','Обл. определения'],
+ ['Вероятность числа 1 или 6 на кости',['$\\frac{1}{6}$','$\\frac{1}{3}$','$\\frac{1}{2}$','$\\frac{2}{3}$'],'B','Вероятность'],
+ ['Найдите: $\\sin\\frac{5\\pi}{6}$',['$\\frac{\\sqrt{3}}{2}$','$\\frac{1}{2}$','$-\\frac{1}{2}$','$-\\frac{\\sqrt{3}}{2}$'],'B','Тригонометрия'],
+ ['7-й член: $\\frac{5}{6};\\frac{6}{9};\\frac{7}{12};\\frac{8}{15}\\ldots$',['$\\frac{11}{24}$','$\\frac{10}{21}$','$\\frac{11}{21}$','$\\frac{12}{24}$'],'A','Последовательности'],
+],
+};
+
+// Generate variants 6-30
+(function(){
+  const sg=x=>x>=0?'+'+x:String(x);
+  const TRIG=[
+    ['\\frac{\\pi}{6}','\\frac{1}{2}','D'],['\\frac{\\pi}{4}','\\frac{\\sqrt{2}}{2}','B'],
+    ['\\frac{\\pi}{3}','\\frac{\\sqrt{3}}{2}','A'],['\\frac{5\\pi}{6}','\\frac{1}{2}','A'],
+    ['\\frac{3\\pi}{4}','\\frac{\\sqrt{2}}{2}','B'],['\\frac{2\\pi}{3}','\\frac{\\sqrt{3}}{2}','A'],
+    ['\\frac{7\\pi}{6}','-\\frac{1}{2}','C'],['\\frac{5\\pi}{4}','-\\frac{\\sqrt{2}}{2}','D'],
+    ['\\frac{4\\pi}{3}','-\\frac{\\sqrt{3}}{2}','D'],['\\frac{11\\pi}{6}','-\\frac{1}{2}','C'],
+    ['\\pi','0','C'],['\\frac{3\\pi}{2}','-1','D'],['2\\pi','0','C'],
+    ['\\frac{7\\pi}{4}','-\\frac{\\sqrt{2}}{2}','D'],['\\frac{5\\pi}{3}','-\\frac{\\sqrt{3}}{2}','D'],
+    ['\\frac{9\\pi}{4}','\\frac{\\sqrt{2}}{2}','B'],['\\frac{7\\pi}{3}','\\frac{\\sqrt{3}}{2}','A'],
+    ['\\frac{9\\pi}{2}','1','D'],['\\frac{13\\pi}{6}','\\frac{1}{2}','A'],
+    ['4\\pi','0','C'],['\\frac{11\\pi}{3}','-\\frac{\\sqrt{3}}{2}','D'],
+    ['\\frac{7\\pi}{2}','-1','D'],['5\\pi','0','C'],['3\\pi','0','C'],['\\frac{10\\pi}{3}','-\\frac{1}{2}','C'],
+  ];
+  const SQ=[30,35,40,48,55,60,62,65,68,72,75,78,82,84,88,92,95,98,103,108,112,115,120,125,130];
+  for(let v=6;v<=30;v++){
+    const i=v-6, s=SQ[i], fl=Math.floor(Math.sqrt(s));
+    const a=i%4+1,b=i%5+5,c=i%3+2,n1=i%7+1,dr=i%7+3;
+    const r1=-(i%6+2),r2=i%5+1,vB=-(r1+r2),vC=r1*r2;
+    const ta=TRIG[i%TRIG.length];
+    const neg=ta[1].startsWith('-')?ta[1].slice(1):'-'+ta[1];
+    V[v]=[
+      [`Упростите: $(a^{-${a}}\\cdot a^{${b}})^{-${c}}$`,
+       [`$\\frac{1}{a^{${(a+b)*c}}}$`,`$a^{${(a+b)*c}}$`,`$\\frac{1}{a^{${b}}}$`,`$a^{${a}}$`],'A','Степень'],
+      [`Вычислите: $\\frac{\\sqrt{${s*2}}}{\\sqrt{2}\\cdot\\sqrt{${s}}}$`,
+       ['$1$',`$\\sqrt{${s}}$`,'$\\sqrt{2}$','$2$'],'A','Корни'],
+      [`Упростите: $(x+${n1})^2-2x(${n1}-x)$`,
+       [`$3x^2+${n1*n1}$`,`$3x^2-${n1*n1}$`,`$-3x^2+${n1*n1}$`,`$x^2+${n1*n1}$`],'A','ФСУ'],
+      [`Иррациональность: $\\frac{1}{\\sqrt{${n1+5}}-\\sqrt{${n1+4}}}-\\sqrt{${n1+5}}$`,
+       [`$\\sqrt{${n1+5}}$`,`$${n1+5}-\\sqrt{${n1+5}}$`,`$\\sqrt{${n1+4}}$`,`$1-\\sqrt{${n1+4}}$`],'C','Иррациональность'],
+      [`Квад. ур-е с корнями $${r1}$ и $${r2}$`,
+       [`$x^2${sg(vB)}x${sg(vC)}=0$`,`$x^2${sg(-vB)}x${sg(vC)}=0$`,
+        `$x^2${sg(vB)}x${sg(-vC)}=0$`,`$x^2${sg(-vB)}x${sg(-vC)}=0$`],'A','Квад. уравнения'],
+      [`Наиб. нат. число $\\leq\\sqrt{${s}}$`,
+       [`$${fl}$`,`$${fl+1}$`,`$${fl>1?fl-1:1}$`,`$${s}$`],'A','Натур. числа'],
+      [`Обл. определения: $\\frac{1}{\\sqrt{${dr*dr}-x^2}}$`,
+       [`$(-${dr};${dr})$`,`$[-${dr};${dr}]$`,
+        `$(-\\infty;-${dr})\\cup(${dr};+\\infty)$`,`$(-\\infty;-${dr}]\\cup[${dr};+\\infty)$`],'A','Обл. определения'],
+      ['Вероятность простого числа на кости',['$0{,}4$','$0{,}5$','$1$','$0{,}9$'],'B','Вероятность'],
+      [`Найдите: $\\sin(${ta[0]})$`,
+       [`$${ta[1]}$`,'$0$',`$${neg}$`,'$1$'],ta[2],'Тригонометрия'],
+      ['7-й член: $\\frac{2}{5};\\frac{3}{7};\\frac{4}{9};\\frac{5}{11}\\ldots$',
+       ['$\\frac{7}{15}$','$\\frac{6}{13}$','$\\frac{7}{13}$','$\\frac{8}{17}$'],'A','Последовательности'],
+    ];
+  }
+})();
+
+const TOPICS=[
+  {n:'Степень',i:'⚡',num:1},{n:'Корни',i:'√',num:2},{n:'ФСУ',i:'📐',num:3},
+  {n:'Иррациональность',i:'∞',num:4},{n:'Квад. уравнения',i:'🔢',num:5},
+  {n:'Натур. числа',i:'🔵',num:6},{n:'Обл. определения',i:'📊',num:7},
+  {n:'Вероятность',i:'🎲',num:8},{n:'Тригонометрия',i:'📈',num:9},
+  {n:'Последовательности',i:'↗',num:10},
+];
+
+const CATS=[
+  {id:1,e:'🐱⚡',n:'Кот-Степень',b:'+10% скорости',u:'Реши 3 задания на Степень'},
+  {id:2,e:'🐱√',n:'Кот-Корень',b:'Подсказка ×1',u:'Реши 3 задания на Корни'},
+  {id:3,e:'🐱📐',n:'Кот-ФСУ',b:'Формулы!',u:'Реши 3 задания на ФСУ'},
+  {id:4,e:'🐱∞',n:'Кот-Ирратионал',b:'Иррац. не страшно',u:'Реши 3 иррациональности'},
+  {id:5,e:'🐱²',n:'Кот-Квадрат',b:'Уравнения легко',u:'Реши 3 квад. уравнения'},
+  {id:6,e:'🐱🔵',n:'Кот-Натурал',b:'+5 очков',u:'Реши 3 задания №6'},
+  {id:7,e:'🐱📊',n:'Кот-Область',b:'Обл. определения',u:'Реши 3 задания №7'},
+  {id:8,e:'🐱🎲',n:'Кот-Удача',b:'Вероятность ×2',u:'Реши 3 на вероятность'},
+  {id:9,e:'🐱📈',n:'Кот-Тригон',b:'Все углы знает',u:'Реши 3 тригонометрии'},
+  {id:10,e:'🐱↗',n:'Кот-Прогресс',b:'Вперёд!',u:'Реши 3 последовательности'},
+  {id:11,e:'🏆🐱',n:'Кот-Чемпион',b:'Бонус ×2',u:'Набери 100 очков'},
+  {id:12,e:'🎓🐱',n:'Кот-Мудрец',b:'Вечная память',u:'Пройди любой вариант'},
+  {id:13,e:'👑🐱',n:'Математик-Кот',b:'ВСЕ бонусы!',u:'Реши 50 правильно всего'},
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let QS=[],QI=0,OK=0,FAIL=0,LOG=[],SV=null,ST=[];
+let TSEC=0,TIV=null,TP=false,MODE='v';
+
+const $=id=>document.getElementById(id);
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  // hide next button when not in quiz
+  if(id!=='quiz') $('nxtWrap').style.display='none';
+}
+function showHome(){stopTimer();show('home');}
+
+// ═══════════════════════════════════════════
+// VARIANT / TOPIC SELECT
+// ═══════════════════════════════════════════
+function showVS(){stopTimer();SV=null;buildVG();show('varSel');$('stVBtn').disabled=true;}
+function buildVG(){
+  const g=$('vgrid');g.innerHTML='';
+  for(let v=1;v<=30;v++){
+    const t=document.createElement('div');t.className='vtile';
+    t.innerHTML=`<div class="vn">${v}</div><div class="vc">10 зад.</div>`;
+    t.onclick=()=>{document.querySelectorAll('.vtile').forEach(x=>x.classList.remove('sel'));
+      t.classList.add('sel');SV=v;$('stVBtn').disabled=false;};
+    g.appendChild(t);
+  }
+}
+function startVar(){
+  if(!SV)return;MODE='v';
+  QS=V[SV].map((q,i)=>({q:q[0],ch:q[1],ans:q[2],top:q[3],n:i+1}));
+  $('qbadge').textContent='Вариант '+SV;go();
+}
+function showTS(){stopTimer();ST=[];buildTG();show('topSel');}
+function buildTG(){
+  const g=$('tgrid');g.innerHTML='';
+  TOPICS.forEach(t=>{
+    const d=document.createElement('div');d.className='ttile';
+    d.innerHTML=`<div class="ti">${t.i}</div><div class="tn">№${t.num} – ${t.n}</div><div class="tc">30 заданий</div>`;
+    d.onclick=()=>{d.classList.toggle('sel');
+      if(d.classList.contains('sel')&&!ST.includes(t.num))ST.push(t.num);
+      else ST=ST.filter(x=>x!==t.num);
+      $('selCnt').textContent=ST.length;};
+    g.appendChild(d);
+  });
+}
+function startTopic(){
+  const nums=ST.length?ST:TOPICS.map(t=>t.num);
+  MODE='t';let all=[];
+  for(let v=1;v<=30;v++)V[v].forEach((q,i)=>{
+    if(nums.includes(i+1))all.push({q:q[0],ch:q[1],ans:q[2],top:q[3],n:i+1,v});
+  });
+  QS=all.sort(()=>Math.random()-.5).slice(0,10);
+  $('qbadge').textContent='Тренажёр';go();
+}
+function startRnd(){
+  MODE='r';let all=[];
+  for(let v=1;v<=30;v++)V[v].forEach((q,i)=>all.push({q:q[0],ch:q[1],ans:q[2],top:q[3],n:i+1,v}));
+  QS=all.sort(()=>Math.random()-.5).slice(0,10);
+  $('qbadge').textContent='🎲 Случайный';go();
+}
+
+// ═══════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════
+function go(){
+  QI=0;OK=0;FAIL=0;LOG=[];
+  buildDots();updHUD();
+  // reset draw
+  DMODE=false;DSTROKES=[];
+  $('drBtn').classList.remove('on');
+  $('drawTb').style.display='none';
+  const dc=$('drawCanvas');
+  dc.style.pointerEvents='none';
+  show('quiz');
+  renderQ();
+  startTimer();
+}
+function buildDots(){
+  const c=$('pdots');c.innerHTML='';
+  QS.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='pdot'+(i===0?' cur':'');
+    d.id='dot'+i;c.appendChild(d);
+  });
+}
+function renderQ(){
+  // clear draw on new question
+  DSTROKES=[];
+  const dc=$('drawCanvas');
+  if(dc && dc.getContext){
+    const ctx=dc.getContext('2d');
+    ctx.clearRect(0,0,dc.width,dc.height);
+  }
+  $('nxtWrap').style.display='none';
+  const q=QS[QI];
+  $('qlbl').textContent='Задание '+q.n;
+  $('sppg').textContent='Вопрос '+(QI+1)+'/'+QS.length;
+  const L=['A','B','C','D'];
+  $('qscroll').innerHTML=`
+    <div class="tchip">📌 ${q.top}</div>
+    <div class="qcard"><div class="qtext">${q.q}</div></div>
+    <div class="alist">
+      ${q.ch.map((c,i)=>`
+        <button class="abtn" id="ab${i}" onclick="pick(${i})">
+          <div class="altr">${L[i]}</div>
+          <div class="atxt">${c}</div>
+        </button>`).join('')}
+    </div>
+    <div id="fba"></div>`;
+  $('qscroll').scrollTop=0;
+  typeset();
+}
+function pick(idx){
+  const q=QS[QI],L=['A','B','C','D'],ci=L.indexOf(q.ans);
+  for(let i=0;i<4;i++){const b=$('ab'+i);if(b){b.disabled=true;b.onclick=null;}}
+  const isOk=idx===ci;
+  $('ab'+idx).classList.add(isOk?'correct':'wrong');
+  if(!isOk)$('ab'+ci).classList.add('correct');
+  $('fba').innerHTML=isOk
+    ?'<div class="fbpill ok">✅ Правильно! +10 очков</div>'
+    :`<div class="fbpill no">❌ Неверно! Правильный: ${q.ans}</div>`;
+  isOk?OK++:FAIL++;
+  LOG.push({top:q.top,n:q.n,ok:isOk});
+  $('dot'+QI).className='pdot '+(isOk?'ok':'no');
+  if(QI+1<QS.length)$('dot'+(QI+1)).classList.add('cur');
+  updHUD();
+  $('nxtWrap').style.display='block';
+  $('nxtBtn').textContent=QI+1<QS.length?'Следующий →':'✅ Завершить';
+  typeset();
+  setTimeout(()=>$('qscroll').scrollTop=$('qscroll').scrollHeight,200);
+}
+function nextQ(){QI++;if(QI>=QS.length)showRes();else renderQ();}
+function updHUD(){$('spok').textContent='✓ '+OK;$('spno').textContent='✗ '+FAIL;}
+function exitQ(){
+  stopTimer();
+  $('nxtWrap').style.display='none';
+  if(QI>0)showRes();else showHome();
+}
+function typeset(){
+  if(window.MathJax&&MathJax.typesetPromise)
+    MathJax.typesetPromise([$('qscroll')]).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════
+function startTimer(){
+  stopTimer();TSEC=0;TP=false;$('ppbtn').textContent='⏸';
+  TIV=setInterval(()=>{if(!TP){TSEC++;rT();}},1000);
+}
+function stopTimer(){if(TIV){clearInterval(TIV);TIV=null;}}
+function tglPause(){TP=!TP;$('ppbtn').textContent=TP?'▶':'⏸';}
+function rT(){
+  const m=Math.floor(TSEC/60),s=TSEC%60,el=$('tnum');
+  el.textContent=m+':'+(s<10?'0':'')+s;
+  el.className='tnum'+(TSEC>600?' urg':'');
+}
+function fmtT(t){const m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s;}
+
+// ═══════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════
+function showRes(){
+  stopTimer();
+  checkCats();
+  const tot=QS.length,pct=Math.round(OK/tot*100),pts=OK*10;
+  let ic='😔',tt='Попробуй ещё раз';
+  if(pct>=90){ic='🏆';tt='Превосходно!';}
+  else if(pct>=70){ic='🎉';tt='Отлично!';}
+  else if(pct>=50){ic='👍';tt='Хорошо!';}
+  else if(pct>=30){ic='📚';tt='Учись больше!';}
+  $('rico').textContent=ic;$('rtit').textContent=tt;
+  $('rsub').textContent=MODE==='v'?'Вариант '+SV+' завершён':MODE==='t'?'Тренажёр':' Случайный';
+  $('rscr').textContent=OK+'/'+tot;$('rpct').textContent=pct+'% правильных ответов';
+  $('rc').textContent=OK;$('rw').textContent=FAIL;
+  $('rt').textContent=fmtT(TSEC);$('rp').textContent='+'+pts;
+  $('revl').innerHTML=LOG.map(r=>
+    `<div class="revi ${r.ok?'ok':'no'}"><span>${r.ok?'✅':'❌'}</span><span>№${r.n} – ${r.top}</span></div>`
+  ).join('');
+  show('results');
+}
+
+// ═══════════════════════════════════════════
+// DRAWING — canvas overlay on qscroll
+// ═══════════════════════════════════════════
+let DMODE=false,DSTROKES=[],DCUR=[];
+let BDRAW=false,BLX=0,BLY=0;
+let DCOLOR='#c2690a',DSIZE=4,DERA=false;
+const DCOLORS=['#c2690a','#1a5cff','#16a34a','#dc2626','#000000','#f59e0b','#7c3aed'];
+const DSIZES=[{s:2,l:'S'},{s:4,l:'M'},{s:9,l:'L'},{s:18,l:'XL'}];
+let DC=null,DX=null;
+
+function tglDraw(){
+  DMODE=!DMODE;
+  const btn=$('drBtn'),tb=$('drawTb'),dc=$('drawCanvas');
+  if(DMODE){
+    btn.classList.add('on');
+    tb.style.display='flex';
+    dc.style.pointerEvents='all';
+    if(!DC)initDraw(); else resizeDC();
+  } else {
+    btn.classList.remove('on');
+    tb.style.display='none';
+    dc.style.pointerEvents='none';
+  }
+}
+
+function initDraw(){
+  DC=$('drawCanvas');
+  DX=DC.getContext('2d');
+  buildDTb();
+  resizeDC();
+  DC.addEventListener('mousedown',dS);
+  DC.addEventListener('mousemove',dM);
+  DC.addEventListener('mouseup',dE);
+  DC.addEventListener('mouseleave',dE);
+  DC.addEventListener('touchstart',dTS,{passive:false});
+  DC.addEventListener('touchmove',dTM,{passive:false});
+  DC.addEventListener('touchend',dE);
+  DC.addEventListener('touchcancel',dE);
+}
+
+function resizeDC(){
+  if(!DC)return;
+  const wrap=DC.parentElement;
+  DC.width=wrap.offsetWidth||window.innerWidth;
+  DC.height=wrap.offsetHeight||300;
+  redrawD();
+}
+
+function buildDTb(){
+  const tb=$('drawTb');tb.innerHTML='';
+  let penBtn,eraBtn;
+  // Colors
+  DCOLORS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='dcol'+(c===DCOLOR?' act':'');
+    d.style.background=c;
+    if(c==='#000000')d.style.outline='1px solid #ccc';
+    d.onclick=e=>{e.stopPropagation();DCOLOR=c;DERA=false;
+      tb.querySelectorAll('.dcol').forEach(x=>x.classList.remove('act'));
+      d.classList.add('act');
+      if(penBtn){penBtn.classList.add('act');}
+      if(eraBtn){eraBtn.classList.remove('act');}};
+    tb.appendChild(d);
+  });
+  // Sep
+  const s1=document.createElement('div');s1.className='dsep';tb.appendChild(s1);
+  // Sizes
+  DSIZES.forEach(sz=>{
+    const b=document.createElement('button');
+    b.className='dsz'+(sz.s===DSIZE?' act':'');
+    b.textContent=sz.l;
+    b.onclick=e=>{e.stopPropagation();DSIZE=sz.s;
+      tb.querySelectorAll('.dsz').forEach(x=>x.classList.remove('act'));
+      b.classList.add('act');};
+    tb.appendChild(b);
+  });
+  // Sep
+  const s2=document.createElement('div');s2.className='dsep';tb.appendChild(s2);
+  // Pen
+  penBtn=document.createElement('button');
+  penBtn.className='dtool act';penBtn.textContent='✏️';
+  penBtn.onclick=e=>{e.stopPropagation();DERA=false;penBtn.classList.add('act');eraBtn.classList.remove('act');};
+  tb.appendChild(penBtn);
+  // Eraser
+  eraBtn=document.createElement('button');
+  eraBtn.className='dtool';eraBtn.textContent='⬜ Ластик';
+  eraBtn.onclick=e=>{e.stopPropagation();DERA=true;eraBtn.classList.add('act');penBtn.classList.remove('act');};
+  tb.appendChild(eraBtn);
+  // Sep
+  const s3=document.createElement('div');s3.className='dsep';tb.appendChild(s3);
+  // Undo
+  const undo=document.createElement('button');
+  undo.className='dctrl undo';undo.textContent='↩';
+  undo.onclick=e=>{e.stopPropagation();if(DSTROKES.length){DSTROKES.pop();redrawD();}};
+  tb.appendChild(undo);
+  // Clear
+  const clr=document.createElement('button');
+  clr.className='dctrl clr';clr.textContent='🗑';
+  clr.onclick=e=>{e.stopPropagation();DSTROKES=[];redrawD();};
+  tb.appendChild(clr);
+}
+
+function dXY(e){
+  const r=DC.getBoundingClientRect();
+  const sx=DC.width/r.width, sy=DC.height/r.height;
+  return{x:(e.clientX-r.left)*sx, y:(e.clientY-r.top)*sy};
+}
+function dS(e){e.preventDefault();BDRAW=true;const p=dXY(e);BLX=p.x;BLY=p.y;DCUR=[{x:p.x,y:p.y}];}
+function dM(e){if(!BDRAW)return;e.preventDefault();const p=dXY(e);dLine(BLX,BLY,p.x,p.y);DCUR.push({x:p.x,y:p.y});BLX=p.x;BLY=p.y;}
+function dE(){if(!BDRAW)return;BDRAW=false;if(DCUR.length>1)DSTROKES.push({pts:[...DCUR],c:DCOLOR,s:DSIZE,e:DERA});DCUR=[];}
+function dTS(e){e.preventDefault();BDRAW=true;const t=e.touches[0];const p=dXY({clientX:t.clientX,clientY:t.clientY});BLX=p.x;BLY=p.y;DCUR=[{x:p.x,y:p.y}];}
+function dTM(e){if(!BDRAW)return;e.preventDefault();const t=e.touches[0];const p=dXY({clientX:t.clientX,clientY:t.clientY});dLine(BLX,BLY,p.x,p.y);DCUR.push({x:p.x,y:p.y});BLX=p.x;BLY=p.y;}
+
+function dLine(x1,y1,x2,y2){
+  if(!DX)return;
+  DX.beginPath();DX.moveTo(x1,y1);DX.lineTo(x2,y2);
+  DX.lineCap='round';DX.lineJoin='round';
+  // Ластик рисует цветом фона — работает во всех браузерах
+  DX.strokeStyle=DERA?'#fdf3e7':DCOLOR;
+  DX.lineWidth=DERA?DSIZE*6:DSIZE;
+  DX.globalCompositeOperation='source-over';
+  DX.stroke();
+}
+
+function redrawD(){
+  if(!DX)return;
+  DX.clearRect(0,0,DC.width,DC.height);
+  DSTROKES.forEach(sk=>{
+    if(sk.pts.length<2)return;
+    DX.beginPath();DX.moveTo(sk.pts[0].x,sk.pts[0].y);
+    sk.pts.slice(1).forEach(p=>DX.lineTo(p.x,p.y));
+    DX.lineCap='round';DX.lineJoin='round';
+    DX.strokeStyle=sk.e?'#fdf3e7':sk.c;
+    DX.lineWidth=sk.e?sk.s*6:sk.s;
+    DX.globalCompositeOperation='source-over';
+    DX.stroke();
+  });
+}
+
+window.addEventListener('resize',()=>{if(DMODE&&DC)resizeDC();});
+
+// ═══════════════════════════════════════════
+// CATS
+// ═══════════════════════════════════════════
+function getUnlocked(){return JSON.parse(localStorage.getItem('mf9cats')||'[]');}
+function checkCats(){
+  const ul=getUnlocked();
+  const byTopic=JSON.parse(localStorage.getItem('mf9topics')||'{}');
+  LOG.forEach(r=>{if(r.ok)byTopic[r.top]=(byTopic[r.top]||0)+1;});
+  localStorage.setItem('mf9topics',JSON.stringify(byTopic));
+  const tot=parseInt(localStorage.getItem('mf9totalok')||'0')+OK;
+  localStorage.setItem('mf9totalok',tot);
+  const pts=parseInt(localStorage.getItem('mf9pts')||'0')+OK*10;
+  localStorage.setItem('mf9pts',pts);
+  const topMap={'Степень':1,'Корни':2,'ФСУ':3,'Иррациональность':4,'Квад. уравнения':5,
+    'Натур. числа':6,'Обл. определения':7,'Вероятность':8,'Тригонометрия':9,'Последовательности':10};
+  const newC=[];
+  Object.entries(topMap).forEach(([top,id])=>{
+    if(!ul.includes(id)&&(byTopic[top]||0)>=3){ul.push(id);newC.push(id);}
+  });
+  if(!ul.includes(11)&&pts>=100){ul.push(11);newC.push(11);}
+  if(!ul.includes(12)&&QS.length>=10){ul.push(12);newC.push(12);}
+  if(!ul.includes(13)&&tot>=50){ul.push(13);newC.push(13);}
+  localStorage.setItem('mf9cats',JSON.stringify(ul));
+  if(newC.length){
+    const cat=CATS.find(c=>c.id===newC[0]);
+    if(cat)setTimeout(()=>alert(`🐱 Новый кот!\n${cat.e} ${cat.n}\n🎁 ${cat.b}`),800);
+  }
+}
+function showCats(){
+  const ul=getUnlocked();
+  $('catSubTit').textContent=`Собрано: ${ul.length} / ${CATS.length}`;
+  const g=$('catGrid');g.innerHTML='';
+  CATS.forEach(cat=>{
+    const got=ul.includes(cat.id);
+    const d=document.createElement('div');
+    d.className='catcard '+(got?'got':'locked');
+    d.innerHTML=`<div class="ce">${cat.e}</div><div class="cn">${cat.n}</div>
+      <div class="cb">${got?'🎁 '+cat.b:'🔒 Заблокировано'}</div>
+      <div class="cu">${got?'✅ Разблокирован':cat.u}</div>`;
+    g.appendChild(d);
+  });
+  show('catCol');
+}
+
+// ═══════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════
+let editT={v:0,idx:0},editAns='A';
+function getCustom(){return JSON.parse(localStorage.getItem('mf9custom')||'{}');}
+function applyCustom(){
+  const c=getCustom();
+  Object.entries(c).forEach(([k,d])=>{
+    const[vs,is]=k.split('_');const vi=+vs,ii=+is;
+    if(V[vi]&&V[vi][ii])V[vi][ii]=[d.q,d.ch,d.ans,d.top];
+  });
+}
+applyCustom();
+
+function showAdm(){
+  const sel=$('admV');
+  if(sel.options.length===1)for(let v=1;v<=30;v++){const o=document.createElement('option');o.value=v;o.text='Вариант '+v;sel.appendChild(o);}
+  show('admPanel');renderAdm();
+}
+function renderAdm(){
+  const q=($('admSearch').value||'').toLowerCase();
+  const vf=+$('admV').value||0;
+  const list=$('admList');list.innerHTML='';
+  let cnt=0;
+  for(let v=1;v<=30;v++){
+    if(vf&&v!==vf)continue;
+    V[v].forEach((task,idx)=>{
+      const txt=task[0].replace(/[$\\{}^_]/g,'').toLowerCase();
+      if(q&&!txt.includes(q)&&!(task[3]||'').toLowerCase().includes(q))return;
+      if(cnt>=80)return;cnt++;
+      const d=document.createElement('div');d.className='adm-item';
+      d.innerHTML=`
+        <div class="adm-top">
+          <div><span class="adm-badge">В${v} №${idx+1}</span> <span style="font-size:.65rem;color:var(--mu)">${task[3]||''}</span></div>
+          <button class="adm-edit" onclick="openEdit(${v},${idx})">✏️</button>
+        </div>
+        <div class="adm-q">${task[0].replace(/\$/g,'').replace(/\\/g,'').slice(0,80)}</div>
+        <div class="adm-ans">
+          ${['A','B','C','D'].map((l,i)=>`<span class="adm-a${task[2]===l?' right':''}">${l}: ${(task[1][i]||'').replace(/\$/g,'').replace(/\\/g,'').slice(0,20)}</span>`).join('')}
+        </div>`;
+      list.appendChild(d);
+    });
+  }
+  if(!list.innerHTML)list.innerHTML='<p style="text-align:center;padding:30px;color:var(--mu)">Ничего не найдено</p>';
+}
+function openEdit(v,idx){
+  editT={v,idx};const task=V[v][idx];
+  $('eVN').value=`Вариант ${v}, Задание ${idx+1}`;
+  $('eQ').value=task[0];
+  $('eA').value=task[1][0]||'';$('eB').value=task[1][1]||'';
+  $('eC').value=task[1][2]||'';$('eD').value=task[1][3]||'';
+  editAns=task[2]||'A';setEA(editAns);
+  $('editBg').classList.add('open');
+}
+function setEA(l){
+  editAns=l;
+  ['A','B','C','D'].forEach(x=>{
+    $('ep'+x).className='apbtn'+(x===l?' sel':'');
+  });
+}
+function closeEdit(){$('editBg').classList.remove('open');}
+function saveEdit(){
+  const v=editT.v,idx=editT.idx;
+  const q=$('eQ').value.trim();
+  const a=$('eA').value.trim(),b=$('eB').value.trim();
+  const c=$('eC').value.trim(),d=$('eD').value.trim();
+  if(!q||!a||!b||!c||!d){alert('Заполните все поля!');return;}
+  const top=V[v][idx][3]||'';
+  const data={q,ch:[a,b,c,d],ans:editAns,top};
+  V[v][idx]=[q,[a,b,c,d],editAns,top];
+  const cust=getCustom();cust[v+'_'+idx]=data;
+  localStorage.setItem('mf9custom',JSON.stringify(cust));
+  closeEdit();renderAdm();
+  alert('✅ Сохранено!');
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+buildVG();
+</script>
+</body>
+</html>
